@@ -1,366 +1,678 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PTSC HR ADVANCED ANALYTICS</title>
-    <!-- Thư viện hỗ trợ -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
-        .glass-card { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
-        .tab-active { border-bottom: 3px solid #1d4ed8; color: #1d4ed8; font-weight: 700; }
-        .loader { border-top-color: #3498db; animation: spinner 1.5s linear infinite; }
-        @keyframes spinner { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MÙA — Thời trang theo mùa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,700;0,6..96,900;1,6..96,400;1,6..96,500&family=Inter:wght@300;400;500;600;700&display=swap&subset=vietnamese,latin" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1a1813;
+    --ink-soft:#46423a;
+    --paper:#f1efe9;
+    --paper-2:#e8e4d9;
+    --card:#fbfaf6;
+    --marigold:#d6962b;
+    --marigold-deep:#b97c18;
+    --moss:#1f3a30;
+    --moss-soft:#2c4c40;
+    --taupe:#8d8576;
+    --line:#d9d4c7;
+    --shadow:0 24px 60px -28px rgba(26,24,19,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .serif{font-family:'Bodoni Moda','Times New Roman',serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+  a{color:inherit;text-decoration:none}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+  .eyebrow{
+    font-size:11px;letter-spacing:.32em;text-transform:uppercase;
+    font-weight:600;color:var(--marigold-deep);
+  }
+
+  /* ---------- Announcement marquee ---------- */
+  .marquee{
+    background:var(--moss);color:var(--paper);
+    overflow:hidden;white-space:nowrap;border-bottom:1px solid #163027;
+  }
+  .marquee__track{
+    display:inline-block;padding:9px 0;
+    animation:scroll 26s linear infinite;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  }
+  .marquee__track span{margin:0 30px;opacity:.92}
+  .marquee__track span b{color:var(--marigold);font-weight:600}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* ---------- Nav ---------- */
+  header.nav{
+    position:sticky;top:0;z-index:60;
+    background:rgba(241,239,233,.86);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav__inner{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{
+    font-family:'Bodoni Moda',serif;font-weight:900;
+    font-size:30px;letter-spacing:.04em;line-height:1;
+  }
+  .brand sup{font-size:10px;font-family:'Inter';font-weight:600;letter-spacing:.2em;color:var(--marigold-deep);vertical-align:super}
+  .nav__links{display:flex;gap:30px;font-size:14px;font-weight:500}
+  .nav__links a{position:relative;padding:4px 0;color:var(--ink-soft);transition:color .2s}
+  .nav__links a::after{content:"";position:absolute;left:0;bottom:0;height:1.5px;width:0;background:var(--marigold);transition:width .28s ease}
+  .nav__links a:hover{color:var(--ink)}
+  .nav__links a:hover::after{width:100%}
+  .nav__actions{display:flex;align-items:center;gap:18px}
+  .icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:var(--ink);transition:background .2s}
+  .icon-btn:hover{background:var(--paper-2)}
+  .icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .cart-btn{position:relative}
+  .cart-count{
+    position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;
+    background:var(--marigold);color:#fff;border-radius:9px;font-size:11px;font-weight:700;
+    display:grid;place-items:center;transform:scale(0);transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+  .cart-count.show{transform:scale(1)}
+  .hamburger{display:none}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;padding:64px 0 78px}
+  .hero__grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+  .hero__copy{position:relative}
+  .hero__index{font-size:12px;letter-spacing:.3em;color:var(--taupe);margin-bottom:22px;display:flex;gap:14px;align-items:center}
+  .hero__index .bar{flex:1;height:1px;background:var(--line)}
+  .hero h1{
+    font-family:'Bodoni Moda',serif;font-weight:500;
+    font-size:clamp(48px,7vw,92px);line-height:.96;letter-spacing:-.01em;margin:16px 0 24px;
+  }
+  .hero h1 em{font-style:italic;color:var(--marigold-deep)}
+  .hero p.lead{font-size:17px;line-height:1.6;color:var(--ink-soft);max-width:430px;margin-bottom:34px}
+  .btn-row{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:40px;
+    font-size:14px;font-weight:600;letter-spacing:.02em;transition:transform .2s, background .2s, box-shadow .2s;
+  }
+  .btn--solid{background:var(--ink);color:var(--paper)}
+  .btn--solid:hover{background:var(--moss);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .btn--ghost{border:1.5px solid var(--ink);color:var(--ink)}
+  .btn--ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .hero__media{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero__media .tag{
+    position:absolute;left:18px;bottom:18px;background:rgba(241,239,233,.94);
+    padding:11px 16px;border-radius:4px;font-size:12px;backdrop-filter:blur(4px)}
+  .hero__media .tag b{display:block;font-family:'Bodoni Moda',serif;font-size:16px;font-weight:700}
+  .hero__rotor{
+    position:absolute;right:-58px;top:50%;transform:rotate(90deg);transform-origin:center;
+    font-size:11px;letter-spacing:.4em;text-transform:uppercase;color:var(--taupe)}
+
+  /* ---------- Media helper (image w/ graceful fallback) ---------- */
+  .media{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--g1),var(--g2))}
+  .media .ph{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+    font-family:'Bodoni Moda',serif;font-style:italic;font-size:20px;color:rgba(255,255,255,.9)}
+  .media img{position:relative;z-index:1;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+  .media img.failed{display:none}
+
+  /* ---------- Strip ---------- */
+  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
+  .strip__inner{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .strip__cell{padding:30px 26px;display:flex;gap:16px;align-items:flex-start;border-left:1px solid var(--line)}
+  .strip__cell:first-child{border-left:none}
+  .strip__cell svg{width:26px;height:26px;stroke:var(--marigold-deep);fill:none;stroke-width:1.4;flex-shrink:0;margin-top:2px}
+  .strip__cell h4{font-size:15px;font-weight:600;margin-bottom:4px}
+  .strip__cell p{font-size:13px;color:var(--taupe);line-height:1.5}
+
+  /* ---------- Section header ---------- */
+  .sec{padding:84px 0}
+  .sec__head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:40px;gap:20px;flex-wrap:wrap}
+  .sec__head h2{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(30px,4.4vw,48px);line-height:1;letter-spacing:-.01em}
+  .sec__head .link{font-size:14px;font-weight:600;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;transition:gap .2s,color .2s}
+  .sec__head .link:hover{color:var(--ink);gap:11px}
+  .sec__head .link svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+  /* ---------- Product grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+  .card{position:relative}
+  .card__media{aspect-ratio:3/4;border-radius:5px}
+  .card:hover .card__media img{transform:scale(1.06)}
+  .card__badge{position:absolute;top:12px;left:12px;z-index:3;background:var(--marigold);color:#fff;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:3px}
+  .card__add{
+    position:absolute;left:12px;right:12px;bottom:12px;z-index:3;
+    background:rgba(26,24,19,.94);color:var(--paper);
+    padding:13px;border-radius:4px;font-size:13px;font-weight:600;letter-spacing:.02em;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    opacity:0;transform:translateY(10px);transition:opacity .28s,transform .28s,background .2s}
+  .card:hover .card__add,.card:focus-within .card__add{opacity:1;transform:translateY(0)}
+  .card__add:hover{background:var(--moss)}
+  .card__add svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .card__info{padding:14px 2px 0}
+  .card__cat{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--taupe);margin-bottom:5px}
+  .card__name{font-family:'Bodoni Moda',serif;font-size:18px;font-weight:500;line-height:1.15;margin-bottom:6px}
+  .card__price{font-size:14px;font-weight:600}
+  .card__price s{color:var(--taupe);font-weight:400;margin-left:8px}
+
+  /* ---------- Lookbook ---------- */
+  .lookbook{position:relative;background:var(--moss);color:var(--paper);overflow:hidden}
+  .lookbook__grid{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;min-height:560px}
+  .lookbook__media{position:relative}
+  .lookbook__copy{padding:78px 64px;display:flex;flex-direction:column;justify-content:center}
+  .lookbook__copy .eyebrow{color:var(--marigold)}
+  .lookbook__copy h2{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(34px,4.4vw,54px);line-height:1.02;margin:18px 0 22px}
+  .lookbook__copy h2 em{font-style:italic;color:var(--marigold)}
+  .lookbook__copy p{font-size:16px;line-height:1.65;color:#cdd6cf;max-width:420px;margin-bottom:32px}
+  .lookbook .btn--solid{background:var(--marigold);color:var(--ink)}
+  .lookbook .btn--solid:hover{background:#e9ad42}
+
+  /* ---------- Categories ---------- */
+  .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .cat{position:relative;aspect-ratio:3/4;border-radius:5px;overflow:hidden;color:#fff}
+  .cat .media{position:absolute;inset:0}
+  .cat::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(20,18,14,.7),rgba(20,18,14,0) 55%)}
+  .cat:hover .media img{transform:scale(1.07)}
+  .cat__label{position:absolute;z-index:3;left:18px;bottom:16px}
+  .cat__label span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  .cat__label h3{font-family:'Bodoni Moda',serif;font-weight:500;font-size:24px;line-height:1.05}
+
+  /* ---------- Newsletter ---------- */
+  .news{background:var(--ink);color:var(--paper);text-align:center;padding:92px 0}
+  .news h2{font-family:'Bodoni Moda',serif;font-weight:500;font-size:clamp(30px,4.5vw,50px);line-height:1.05;margin-bottom:16px}
+  .news h2 em{font-style:italic;color:var(--marigold)}
+  .news p{color:#b9b4a8;max-width:440px;margin:0 auto 32px;line-height:1.6}
+  .news__form{display:flex;gap:10px;max-width:460px;margin:0 auto}
+  .news__form input{flex:1;padding:15px 20px;border-radius:40px;border:1px solid #3a362d;background:#222018;color:var(--paper);font-size:14px;font-family:inherit}
+  .news__form input::placeholder{color:#7d776b}
+  .news__form input:focus{outline:none;border-color:var(--marigold)}
+  .news__form button{background:var(--marigold);color:var(--ink);padding:15px 26px;border-radius:40px;font-weight:600;font-size:14px;transition:background .2s,transform .2s}
+  .news__form button:hover{background:#e9ad42;transform:translateY(-1px)}
+  .news__note{font-size:12px;color:#7d776b;margin-top:14px}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--paper);border-top:1px solid var(--line);padding:60px 0 34px}
+  .foot__grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:46px}
+  .foot__brand .brand{font-size:34px;margin-bottom:14px}
+  .foot__brand p{color:var(--taupe);font-size:14px;line-height:1.6;max-width:280px}
+  .foot__col h5{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin-bottom:16px}
+  .foot__col a{display:block;font-size:14px;color:var(--ink-soft);margin-bottom:11px;transition:color .2s}
+  .foot__col a:hover{color:var(--marigold-deep)}
+  .foot__bottom{display:flex;justify-content:space-between;align-items:center;padding-top:26px;border-top:1px solid var(--line);font-size:13px;color:var(--taupe);flex-wrap:wrap;gap:12px}
+
+  /* ---------- Cart drawer ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(20,18,14,.45);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity .3s;z-index:90}
+  .overlay.open{opacity:1;visibility:visible}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:420px;max-width:90vw;background:var(--paper);
+    z-index:100;transform:translateX(100%);transition:transform .42s cubic-bezier(.2,.8,.2,1);
+    display:flex;flex-direction:column;box-shadow:-30px 0 60px -30px rgba(0,0,0,.5)}
+  .drawer.open{transform:translateX(0)}
+  .drawer__head{display:flex;align-items:center;justify-content:space-between;padding:24px 26px;border-bottom:1px solid var(--line)}
+  .drawer__head h3{font-family:'Bodoni Moda',serif;font-size:24px;font-weight:700}
+  .drawer__close{font-size:24px;line-height:1;color:var(--ink-soft);width:34px;height:34px;border-radius:50%;transition:background .2s}
+  .drawer__close:hover{background:var(--paper-2)}
+  .drawer__body{flex:1;overflow-y:auto;padding:8px 26px}
+  .cart-empty{text-align:center;padding:70px 20px;color:var(--taupe)}
+  .cart-empty svg{width:46px;height:46px;stroke:var(--line);fill:none;stroke-width:1.3;margin-bottom:16px}
+  .cart-item{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
+  .cart-item__img{width:74px;height:92px;border-radius:4px;flex-shrink:0;border-radius:4px;overflow:hidden}
+  .cart-item__mid{flex:1}
+  .cart-item__mid .nm{font-family:'Bodoni Moda',serif;font-size:16px;font-weight:500;line-height:1.15}
+  .cart-item__mid .ct{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe);margin:3px 0 10px}
+  .qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:30px;overflow:hidden}
+  .qty button{width:30px;height:30px;font-size:16px;color:var(--ink-soft);transition:background .15s}
+  .qty button:hover{background:var(--paper-2)}
+  .qty span{min-width:26px;text-align:center;font-size:14px;font-weight:600}
+  .cart-item__right{text-align:right;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
+  .cart-item__right .pr{font-weight:600;font-size:14px}
+  .cart-item__right .rm{font-size:12px;color:var(--taupe);text-decoration:underline;transition:color .2s}
+  .cart-item__right .rm:hover{color:#b4452e}
+  .drawer__foot{padding:22px 26px;border-top:1px solid var(--line);background:var(--card)}
+  .drawer__foot .row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px;color:var(--ink-soft)}
+  .drawer__foot .row.total{font-size:18px;font-weight:700;color:var(--ink);margin:14px 0 18px}
+  .drawer__foot .row.total .serif{font-family:'Bodoni Moda',serif}
+  .checkout{width:100%;background:var(--ink);color:var(--paper);padding:16px;border-radius:40px;font-size:15px;font-weight:600;transition:background .2s}
+  .checkout:hover{background:var(--moss)}
+  .drawer__foot small{display:block;text-align:center;color:var(--taupe);font-size:12px;margin-top:12px}
+
+  /* toast */
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(120%);z-index:120;
+    background:var(--moss);color:var(--paper);padding:14px 22px;border-radius:40px;font-size:14px;font-weight:500;
+    box-shadow:var(--shadow);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;gap:10px;align-items:center}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast svg{width:18px;height:18px;stroke:var(--marigold);fill:none;stroke-width:2}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  /* ---------- Responsive ---------- */
+  @media(max-width:1024px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .cats{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:860px){
+    .nav__links{display:none}
+    .hamburger{display:grid}
+    .hero__grid{grid-template-columns:1fr;gap:34px}
+    .hero__rotor{display:none}
+    .hero__media{aspect-ratio:4/4.4}
+    .strip__inner{grid-template-columns:1fr}
+    .strip__cell{border-left:none;border-top:1px solid var(--line)}
+    .strip__cell:first-child{border-top:none}
+    .lookbook__grid{grid-template-columns:1fr}
+    .lookbook__media{min-height:340px}
+    .lookbook__copy{padding:48px 32px}
+    .foot__grid{grid-template-columns:1fr 1fr;gap:30px}
+    .foot__brand{grid-column:1/-1}
+  }
+  @media(max-width:560px){
+    .wrap{padding:0 18px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:16px}
+    .cats{grid-template-columns:repeat(2,1fr)}
+    .sec{padding:60px 0}
+    .news__form{flex-direction:column}
+    .news__form button{width:100%}
+    .foot__grid{grid-template-columns:1fr 1fr}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+  }
+</style>
 </head>
-<body class="text-slate-800">
+<body>
 
-    <!-- Loading Overlay -->
-    <div id="loader" class="fixed inset-0 bg-white z-50 flex flex-col items-center justify-center">
-        <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12 mb-4"></div>
-        <p class="text-lg font-semibold text-blue-900">Đang tải dữ liệu từ hệ thống PTSC...</p>
+<!-- Announcement -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    <span>Miễn phí giao hàng đơn từ <b>500K</b></span><span>·</span>
+    <span>Đổi trả trong <b>7 ngày</b></span><span>·</span>
+    <span>Bộ sưu tập <b>Hè 2026</b> đã lên kệ</span><span>·</span>
+    <span>Miễn phí giao hàng đơn từ <b>500K</b></span><span>·</span>
+    <span>Đổi trả trong <b>7 ngày</b></span><span>·</span>
+    <span>Bộ sưu tập <b>Hè 2026</b> đã lên kệ</span><span>·</span>
+  </div>
+</div>
+
+<!-- Nav -->
+<header class="nav">
+  <div class="wrap nav__inner">
+    <button class="icon-btn hamburger" aria-label="Menu" onclick="toggleMenu()">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a href="#" class="brand">MÙA<sup>VN</sup></a>
+    <nav class="nav__links" id="navLinks">
+      <a href="#shop">Mới về</a>
+      <a href="#shop">Áo</a>
+      <a href="#shop">Quần &amp; Váy</a>
+      <a href="#cats">Phụ kiện</a>
+      <a href="#lookbook">Bộ sưu tập</a>
+    </nav>
+    <div class="nav__actions">
+      <button class="icon-btn" aria-label="Tìm kiếm">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn cart-btn" aria-label="Giỏ hàng" onclick="openCart()">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
     </div>
+  </div>
+</header>
 
-    <!-- Sidebar / Nav -->
-    <div class="min-h-screen flex flex-col">
-        <header class="bg-blue-900 text-white shadow-xl p-4 sticky top-0 z-40">
-            <div class="container mx-auto flex justify-between items-center">
-                <div class="flex items-center space-x-4">
-                    <div class="bg-white p-2 rounded-lg text-blue-900 font-bold text-xl">PTSC</div>
-                    <div>
-                        <h1 class="text-xl font-bold uppercase tracking-wider">Hệ thống Phân tích Nhân sự</h1>
-                        <p class="text-xs text-blue-200">Real-time Data Dashboard from Google Sheets</p>
-                    </div>
-                </div>
-                <div class="flex space-x-2">
-                    <button onclick="fetchData()" class="bg-blue-700 hover:bg-blue-600 px-4 py-2 rounded-lg transition text-sm">
-                        <i class="fas fa-sync-alt mr-2"></i>Làm mới dữ liệu
-                    </button>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="container mx-auto py-6 px-4 flex-grow">
-            
-            <!-- Filter Bar -->
-            <div class="glass-card rounded-2xl p-4 mb-6 shadow-sm flex flex-wrap gap-4 items-center">
-                <div class="flex-1 min-w-[200px]">
-                    <label class="text-xs font-bold text-gray-500 uppercase">Tìm kiếm nhân viên</label>
-                    <input type="text" id="searchName" oninput="applyFilters()" placeholder="Nhập tên hoặc mã NV..." class="w-full mt-1 px-4 py-2 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-                <div class="w-48">
-                    <label class="text-xs font-bold text-gray-500 uppercase">Phòng ban</label>
-                    <select id="filterDept" onchange="applyFilters()" class="w-full mt-1 px-4 py-2 rounded-xl border border-gray-200 outline-none"></select>
-                </div>
-                <div class="w-32">
-                    <label class="text-xs font-bold text-gray-500 uppercase">Tình trạng</label>
-                    <select id="filterStatus" onchange="applyFilters()" class="w-full mt-1 px-4 py-2 rounded-xl border border-gray-200 outline-none">
-                        <option value="All">Tất cả</option>
-                        <option value="Đang làm">Đang làm</option>
-                        <option value="Đã nghỉ">Đã nghỉ</option>
-                    </select>
-                </div>
-                <div class="flex items-end">
-                    <button onclick="resetFilters()" class="px-4 py-2 text-blue-600 font-semibold hover:underline">Reset</button>
-                </div>
-            </div>
-
-            <!-- Tabs Navigation -->
-            <div class="flex space-x-8 mb-6 border-b border-gray-200 overflow-x-auto">
-                <button onclick="showTab('tab-overview')" id="btn-overview" class="tab-btn pb-3 px-2 tab-active">TỔNG QUAN</button>
-                <button onclick="showTab('tab-advanced')" id="btn-advanced" class="tab-btn pb-3 px-2">PHÂN TÍCH CHI TIẾT (20 CÂU)</button>
-                <button onclick="showTab('tab-list')" id="btn-list" class="tab-btn pb-3 px-2">DANH SÁCH NHÂN VIÊN</button>
-            </div>
-
-            <!-- TAB 1: OVERVIEW -->
-            <div id="tab-overview" class="tab-content block">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <div class="glass-card rounded-2xl p-6 border-l-8 border-blue-600">
-                        <div class="text-gray-400 mb-2 uppercase text-xs font-bold tracking-widest">Nhân viên đang làm</div>
-                        <div class="text-3xl font-bold text-slate-800" id="kpi-active">0</div>
-                        <div class="text-xs text-green-500 mt-2"><i class="fas fa-users mr-1"></i>Trên tổng số <span id="kpi-total">0</span></div>
-                    </div>
-                    <div class="glass-card rounded-2xl p-6 border-l-8 border-emerald-500">
-                        <div class="text-gray-400 mb-2 uppercase text-xs font-bold tracking-widest">Tổng quỹ lương cơ bản</div>
-                        <div class="text-2xl font-bold text-slate-800" id="kpi-salary">0đ</div>
-                        <div class="text-xs text-gray-400 mt-2">Dành cho NV đang làm</div>
-                    </div>
-                    <div class="glass-card rounded-2xl p-6 border-l-8 border-orange-500">
-                        <div class="text-gray-400 mb-2 uppercase text-xs font-bold tracking-widest">Tuổi & Thâm niên TB</div>
-                        <div class="text-2xl font-bold text-slate-800" id="kpi-avg-age">0</div>
-                        <div class="text-xs text-orange-600 mt-2" id="kpi-avg-seniority">0 năm kinh nghiệm</div>
-                    </div>
-                    <div class="glass-card rounded-2xl p-6 border-l-8 border-red-500">
-                        <div class="text-gray-400 mb-2 uppercase text-xs font-bold tracking-widest">Tỷ lệ nghỉ việc</div>
-                        <div class="text-3xl font-bold text-red-600" id="kpi-attrition">0%</div>
-                        <div class="text-xs text-gray-400 mt-2">Toàn công ty</div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                    <div class="glass-card rounded-2xl p-6 shadow-sm">
-                        <h3 class="font-bold text-lg mb-6 flex items-center"><i class="fas fa-chart-bar mr-2 text-blue-600"></i>Nhân sự theo Phòng ban</h3>
-                        <canvas id="chartDept" height="250"></canvas>
-                    </div>
-                    <div class="glass-card rounded-2xl p-6 shadow-sm">
-                        <h3 class="font-bold text-lg mb-6 flex items-center"><i class="fas fa-chart-pie mr-2 text-blue-600"></i>Cơ cấu Trình độ học vấn</h3>
-                        <div class="flex justify-center">
-                            <canvas id="chartEdu" style="max-height: 250px;"></canvas>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="glass-card rounded-2xl p-6 shadow-sm">
-                    <h3 class="font-bold text-lg mb-6 flex items-center"><i class="fas fa-chart-line mr-2 text-blue-600"></i>Tương quan Thâm niên & Lương cơ bản</h3>
-                    <canvas id="chartScatter" height="100"></canvas>
-                </div>
-            </div>
-
-            <!-- TAB 2: ADVANCED ANALYSIS -->
-            <div id="tab-advanced" class="tab-content hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="analysis-grid">
-                    <!-- Cards sẽ được inject bằng JS -->
-                </div>
-            </div>
-
-            <!-- TAB 3: STAFF LIST -->
-            <div id="tab-list" class="tab-content hidden">
-                <div class="glass-card rounded-2xl shadow-sm overflow-hidden">
-                    <div class="overflow-x-auto overflow-y-auto max-h-[600px]">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-gray-50 text-gray-600 uppercase text-xs sticky top-0 z-10 shadow-sm">
-                                <tr>
-                                    <th class="px-6 py-4">Mã NV</th>
-                                    <th class="px-6 py-4">Họ và tên</th>
-                                    <th class="px-6 py-4">Phòng ban</th>
-                                    <th class="px-6 py-4">Chức danh</th>
-                                    <th class="px-6 py-4">Giới tính</th>
-                                    <th class="px-6 py-4">Trình độ</th>
-                                    <th class="px-6 py-4 text-right">Tổng thu nhập</th>
-                                    <th class="px-6 py-4">Tình trạng</th>
-                                </tr>
-                            </thead>
-                            <tbody id="staffTableBody" class="divide-y divide-gray-100">
-                                <!-- Data injected here -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-        </main>
+<!-- Hero -->
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__copy reveal">
+      <div class="hero__index"><span>№ 01 — HÈ 2026</span><div class="bar"></div><span>16 THIẾT KẾ</span></div>
+      <div class="eyebrow">Bộ sưu tập mới</div>
+      <h1 class="serif">Mặc nhẹ tênh,<br><em>sống thật mình.</em></h1>
+      <p class="lead">Chất liệu tự nhiên, phom dáng thoải mái cho khí hậu nhiệt đới. Những món đồ làm để mặc mỗi ngày — và mặc thật lâu.</p>
+      <div class="btn-row">
+        <a href="#shop" class="btn btn--solid">Mua ngay
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#lookbook" class="btn btn--ghost">Xem lookbook</a>
+      </div>
     </div>
+    <div class="hero__media media" style="--g1:#caa86a;--g2:#7d5a3a">
+      <div class="ph">Hè 2026</div>
+      <img alt="Người mẫu mặc trang phục Hè 2026" loading="eager"
+        src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900&q=80&auto=format&fit=crop"
+        onerror="this.classList.add('failed')">
+      <div class="tag">Lookbook<b>Nắng &amp; Gió</b></div>
+    </div>
+    <div class="hero__rotor">SINCE 2026 — SÀI GÒN</div>
+  </div>
+</section>
 
-    <script>
-        const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQW9kw1IsFkaOJ8tfVGwjDJ5V4nUekNeodO-8TScidEmcWmQP98JI_hJEN_LHozVbuyYWxlBlJU8fGi/pub?output=csv';
-        
-        let allData = [];
-        let filteredData = [];
-        let charts = {};
+<!-- Trust strip -->
+<section class="strip">
+  <div class="wrap strip__inner">
+    <div class="strip__cell">
+      <svg viewBox="0 0 24 24"><path d="M3 7h18v13H3z"/><path d="M3 7l3-4h12l3 4"/><path d="M12 11v5"/></svg>
+      <div><h4>Giao nhanh toàn quốc</h4><p>2–4 ngày, miễn phí cho đơn từ 500.000đ.</p></div>
+    </div>
+    <div class="strip__cell">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/></svg>
+      <div><h4>Đổi trả 7 ngày</h4><p>Không vừa? Đổi size hoặc hoàn tiền dễ dàng.</p></div>
+    </div>
+    <div class="strip__cell">
+      <svg viewBox="0 0 24 24"><path d="M12 3 4 7v5c0 5 3.5 7.5 8 9 4.5-1.5 8-4 8-9V7Z"/><path d="m9 12 2 2 4-4"/></svg>
+      <div><h4>Chất liệu chọn lọc</h4><p>Linen, cotton, lụa — bền màu, thoáng mát.</p></div>
+    </div>
+  </div>
+</section>
 
-        // Helper: Định dạng tiền tệ
-        const formatVND = (val) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val);
+<!-- Products -->
+<section class="sec" id="shop">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div>
+        <div class="eyebrow">Bán chạy</div>
+        <h2 class="serif">Được yêu thích nhất</h2>
+      </div>
+      <a href="#" class="link">Xem tất cả
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="grid" id="productGrid"></div>
+  </div>
+</section>
 
-        // 1. FETCH & CLEAN DATA (Phần 4 - Câu 19)
-        async function fetchData() {
-            document.getElementById('loader').classList.remove('hidden');
-            Papa.parse(CSV_URL, {
-                download: true,
-                header: true,
-                complete: (results) => {
-                    allData = results.data
-                        .filter(row => row['Mã NV'] && row['Mã NV'] !== '')
-                        .map(row => ({
-                            ...row,
-                            'Họ và tên': (row['Họ và tên'] || '').trim(),
-                            'Giới tính': cleanGender(row['Giới tính']),
-                            'Lương cơ bản (VND)': parseNum(row['Lương cơ bản (VND)']),
-                            'Tổng thu nhập (VND)': parseNum(row['Tổng thu nhập (VND)']),
-                            'Tuổi': parseInt(row['Tuổi']) || 0,
-                            'Thâm niên (năm)': parseFloat(row['Thâm niên (năm)']) || 0,
-                            'Lương OT (VND)': parseNum(row['Lương OT (VND)'])
-                        }));
-                    
-                    initFilters();
-                    applyFilters();
-                    renderAnalysis();
-                    document.getElementById('loader').classList.add('hidden');
-                }
-            });
-        }
+<!-- Lookbook -->
+<section class="lookbook" id="lookbook">
+  <div class="lookbook__grid">
+    <div class="lookbook__media media" style="--g1:#3a5a4a;--g2:#1a2c24">
+      <div class="ph" style="color:rgba(255,255,255,.6)">Lookbook Hè</div>
+      <img alt="Lookbook bộ sưu tập Hè"
+        src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=900&q=80&auto=format&fit=crop"
+        onerror="this.classList.add('failed')">
+    </div>
+    <div class="lookbook__copy reveal">
+      <div class="eyebrow">Bộ sưu tập · № 01</div>
+      <h2 class="serif">Nắng Sài Gòn,<br><em>vải mát rượi.</em></h2>
+      <p>Mười sáu thiết kế lấy cảm hứng từ những buổi chiều phố thị: tông màu đất ấm, đường cắt phóng khoáng, và chất linen rũ nhẹ theo gió. Mặc đi làm, đi chơi, đi cà phê đều hợp.</p>
+      <a href="#shop" class="btn btn--solid">Khám phá bộ sưu tập
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
 
-        function cleanGender(val) {
-            if (!val) return 'Khác';
-            const v = val.toLowerCase().trim();
-            if (v.includes('nam') || v === 'm') return 'Nam';
-            if (v.includes('nữ') || v.includes('nu')) return 'Nữ';
-            return 'Khác';
-        }
+<!-- Categories -->
+<section class="sec" id="cats">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div>
+        <div class="eyebrow">Mua theo nhóm</div>
+        <h2 class="serif">Danh mục</h2>
+      </div>
+    </div>
+    <div class="cats" id="catGrid"></div>
+  </div>
+</section>
 
-        function parseNum(val) {
-            if (!val) return 0;
-            return parseFloat(val.toString().replace(/[^\d]/g, '')) || 0;
-        }
+<!-- New arrivals -->
+<section class="sec" id="new" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec__head reveal">
+      <div>
+        <div class="eyebrow">Vừa lên kệ</div>
+        <h2 class="serif">Hàng mới về</h2>
+      </div>
+      <a href="#" class="link">Xem tất cả
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <div class="grid" id="newGrid"></div>
+  </div>
+</section>
 
-        // 2. FILTERS
-        function initFilters() {
-            const depts = [...new Set(allData.map(d => d['Phòng ban']))].sort();
-            const select = document.getElementById('filterDept');
-            select.innerHTML = '<option value="All">Tất cả phòng ban</option>' + 
-                depts.map(d => `<option value="${d}">${d}</option>`).join('');
-        }
+<!-- Newsletter -->
+<section class="news">
+  <div class="wrap reveal">
+    <div class="eyebrow" style="color:var(--marigold)">Thành viên MÙA</div>
+    <h2 class="serif">Giảm <em>10%</em> cho đơn đầu tiên</h2>
+    <p>Đăng ký nhận tin để biết sớm bộ sưu tập mới, ưu đãi riêng và những buổi mở bán giới hạn.</p>
+    <div class="news__form">
+      <input type="email" id="emailInput" placeholder="Email của bạn" aria-label="Email">
+      <button onclick="subscribe()">Đăng ký</button>
+    </div>
+    <div class="news__note" id="newsNote">Chúng mình tôn trọng hộp thư của bạn. Huỷ bất cứ lúc nào.</div>
+  </div>
+</section>
 
-        function applyFilters() {
-            const nameSearch = document.getElementById('searchName').value.toLowerCase();
-            const deptSearch = document.getElementById('filterDept').value;
-            const statusSearch = document.getElementById('filterStatus').value;
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <div class="brand">MÙA<sup>VN</sup></div>
+        <p>Thời trang theo mùa, làm tại Việt Nam. Đẹp một cách nhẹ nhàng, bền theo năm tháng.</p>
+      </div>
+      <div class="foot__col">
+        <h5>Sản phẩm</h5>
+        <a href="#shop">Hàng mới về</a><a href="#shop">Áo</a><a href="#shop">Quần &amp; Váy</a><a href="#cats">Phụ kiện</a>
+      </div>
+      <div class="foot__col">
+        <h5>Hỗ trợ</h5>
+        <a href="#">Hướng dẫn chọn size</a><a href="#">Chính sách đổi trả</a><a href="#">Vận chuyển</a><a href="#">Liên hệ</a>
+      </div>
+      <div class="foot__col">
+        <h5>Kết nối</h5>
+        <a href="#">Instagram</a><a href="#">Facebook</a><a href="#">TikTok</a><a href="#">Zalo</a>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span>© 2026 MÙA Studio · TP. Hồ Chí Minh</span>
+      <span>Thiết kế &amp; sản xuất tại Việt Nam 🇻🇳</span>
+    </div>
+  </div>
+</footer>
 
-            filteredData = allData.filter(d => {
-                const matchName = d['Họ và tên'].toLowerCase().includes(nameSearch) || d['Mã NV'].toLowerCase().includes(nameSearch);
-                const matchDept = deptSearch === 'All' || d['Phòng ban'] === deptSearch;
-                const matchStatus = statusSearch === 'All' || d['Tình trạng'] === statusSearch;
-                return matchName && matchDept && matchStatus;
-            });
+<!-- Cart -->
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer" aria-label="Giỏ hàng">
+  <div class="drawer__head">
+    <h3>Giỏ hàng</h3>
+    <button class="drawer__close" onclick="closeCart()" aria-label="Đóng">×</button>
+  </div>
+  <div class="drawer__body" id="cartBody"></div>
+  <div class="drawer__foot" id="cartFoot" style="display:none">
+    <div class="row"><span>Tạm tính</span><span id="subtotal">0đ</span></div>
+    <div class="row"><span>Phí giao hàng</span><span id="shipping">—</span></div>
+    <div class="row total"><span>Tổng cộng</span><span class="serif" id="total">0đ</span></div>
+    <button class="checkout">Tiến hành thanh toán</button>
+    <small>Thanh toán an toàn · COD / Chuyển khoản / Thẻ</small>
+  </div>
+</aside>
 
-            updateKPIs();
-            renderCharts();
-            renderTable();
-        }
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText">Đã thêm vào giỏ</span>
+</div>
 
-        function resetFilters() {
-            document.getElementById('searchName').value = '';
-            document.getElementById('filterDept').value = 'All';
-            document.getElementById('filterStatus').value = 'All';
-            applyFilters();
-        }
+<script>
+const VND = n => n.toLocaleString('vi-VN') + 'đ';
 
-        // 3. UI TABS
-        function showTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(t => t.classList.replace('block', 'hidden'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
-            document.getElementById(tabId).classList.replace('hidden', 'block');
-            document.getElementById('btn-' + tabId.split('-')[1]).classList.add('tab-active');
-        }
+const products = [
+  {id:1, cat:'Áo', name:'Sơ mi linen Bãi Biển', price:420000, old:0, badge:'Bán chạy',
+    img:'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=700&q=80&auto=format&fit=crop', g1:'#d8c3a0',g2:'#9c8156'},
+  {id:2, cat:'Đầm', name:'Đầm lụa Hoàng Hôn', price:680000, old:0, badge:'',
+    img:'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?w=700&q=80&auto=format&fit=crop', g1:'#caa0a0',g2:'#8c5a5a'},
+  {id:3, cat:'Quần', name:'Quần ống rộng Gió', price:390000, old:0, badge:'',
+    img:'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=700&q=80&auto=format&fit=crop', g1:'#b6b0a0',g2:'#6e685a'},
+  {id:4, cat:'Áo', name:'Áo thun cotton Cơ Bản', price:220000, old:0, badge:'',
+    img:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700&q=80&auto=format&fit=crop', g1:'#c9cdc7',g2:'#7c827a'},
+  {id:5, cat:'Áo khoác', name:'Blazer Phố', price:890000, old:1050000, badge:'-15%',
+    img:'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=700&q=80&auto=format&fit=crop', g1:'#9aa3ac',g2:'#565e66'},
+  {id:6, cat:'Váy', name:'Chân váy xếp ly Mùa', price:450000, old:0, badge:'Mới',
+    img:'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=700&q=80&auto=format&fit=crop', g1:'#cbb89a',g2:'#8a7450'},
+  {id:7, cat:'Áo', name:'Áo len dệt kim Êm', price:520000, old:0, badge:'',
+    img:'https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=700&q=80&auto=format&fit=crop', g1:'#d2bfa6',g2:'#92785a'},
+  {id:8, cat:'Đầm', name:'Đầm maxi Nắng', price:750000, old:0, badge:'',
+    img:'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=700&q=80&auto=format&fit=crop', g1:'#e0c98f',g2:'#a07f3e'},
+];
 
-        // 4. KPI CALCULATIONS
-        function updateKPIs() {
-            const active = filteredData.filter(d => d['Tình trạng'] === 'Đang làm');
-            const resigned = filteredData.filter(d => d['Tình trạng'] === 'Đã nghỉ');
+const newArrivals = [
+  {id:9, cat:'Áo', name:'Áo croptop Mây', price:280000, old:0, badge:'Mới',
+    img:'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=700&q=80&auto=format&fit=crop', g1:'#c2c6cb',g2:'#6c7176'},
+  {id:10, cat:'Quần', name:'Quần short kaki Hè', price:320000, old:0, badge:'Mới',
+    img:'https://images.unsplash.com/photo-1542272604-787c3835535d?w=700&q=80&auto=format&fit=crop', g1:'#c8bba0',g2:'#867552'},
+  {id:11, cat:'Đầm', name:'Đầm hai dây Lụa', price:590000, old:0, badge:'Mới',
+    img:'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=700&q=80&auto=format&fit=crop', g1:'#cfa9a0',g2:'#8a605a'},
+  {id:12, cat:'Áo', name:'Áo polo Cổ Điển', price:350000, old:0, badge:'Mới',
+    img:'https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=700&q=80&auto=format&fit=crop', g1:'#a9b4ba',g2:'#5e686e'},
+];
 
-            document.getElementById('kpi-active').innerText = active.length;
-            document.getElementById('kpi-total').innerText = filteredData.length;
-            
-            const totalSal = active.reduce((acc, curr) => acc + curr['Lương cơ bản (VND)'], 0);
-            document.getElementById('kpi-salary').innerText = formatVND(totalSal);
+const categories = [
+  {name:'Áo', count:'24 sản phẩm', img:'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=600&q=80&auto=format&fit=crop', g1:'#cbb79a',g2:'#8a7350'},
+  {name:'Đầm & Váy', count:'18 sản phẩm', img:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&q=80&auto=format&fit=crop', g1:'#c7a0a8',g2:'#8a5a64'},
+  {name:'Quần', count:'15 sản phẩm', img:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&q=80&auto=format&fit=crop', g1:'#b1aa98',g2:'#6c6555'},
+  {name:'Phụ kiện', count:'30 sản phẩm', img:'https://images.unsplash.com/photo-1611652022419-a9419f74343d?w=600&q=80&auto=format&fit=crop', g1:'#c9b48f',g2:'#8c7344'},
+];
 
-            const avgAge = filteredData.reduce((a, b) => a + b['Tuổi'], 0) / (filteredData.length || 1);
-            const avgSenior = filteredData.reduce((a, b) => a + b['Thâm niên (năm)'], 0) / (filteredData.length || 1);
-            
-            document.getElementById('kpi-avg-age').innerText = avgAge.toFixed(1) + " tuổi";
-            document.getElementById('kpi-avg-seniority').innerText = avgSenior.toFixed(1) + " năm thâm niên TB";
+function cardHTML(p){
+  return `<article class="card">
+    <div class="card__media media" style="--g1:${p.g1};--g2:${p.g2}">
+      ${p.badge?`<span class="card__badge">${p.badge}</span>`:''}
+      <div class="ph">${p.name}</div>
+      <img alt="${p.name}" loading="lazy" src="${p.img}" onerror="this.classList.add('failed')">
+      <button class="card__add" onclick="addToCart(${p.id})">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Thêm vào giỏ
+      </button>
+    </div>
+    <div class="card__info">
+      <div class="card__cat">${p.cat}</div>
+      <div class="card__name serif">${p.name}</div>
+      <div class="card__price">${VND(p.price)}${p.old?`<s>${VND(p.old)}</s>`:''}</div>
+    </div>
+  </article>`;
+}
 
-            const attrRate = (resigned.length / (filteredData.length || 1)) * 100;
-            document.getElementById('kpi-attrition').innerText = attrRate.toFixed(1) + "%";
-        }
+document.getElementById('productGrid').innerHTML = products.map(cardHTML).join('');
+document.getElementById('newGrid').innerHTML = newArrivals.map(cardHTML).join('');
+document.getElementById('catGrid').innerHTML = categories.map(c=>`
+  <a href="#shop" class="cat">
+    <div class="media" style="--g1:${c.g1};--g2:${c.g2}">
+      <div class="ph">${c.name}</div>
+      <img alt="${c.name}" loading="lazy" src="${c.img}" onerror="this.classList.add('failed')">
+    </div>
+    <div class="cat__label"><span>${c.count}</span><h3 class="serif">${c.name}</h3></div>
+  </a>`).join('');
 
-        // 5. RENDER TABLE
-        function renderTable() {
-            const tbody = document.getElementById('staffTableBody');
-            tbody.innerHTML = filteredData.map(d => `
-                <tr class="hover:bg-blue-50 transition cursor-default">
-                    <td class="px-6 py-4 font-mono font-bold text-blue-700">${d['Mã NV']}</td>
-                    <td class="px-6 py-4 font-semibold">${d['Họ và tên']}</td>
-                    <td class="px-6 py-4 text-gray-600">${d['Phòng ban']}</td>
-                    <td class="px-6 py-4">${d['Chức danh']}</td>
-                    <td class="px-6 py-4">
-                        <span class="px-2 py-1 rounded text-xs ${d['Giới tính'] === 'Nam' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}">
-                            ${d['Giới tính']}
-                        </span>
-                    </td>
-                    <td class="px-6 py-4 text-xs font-bold text-gray-500">${d['Trình độ']}</td>
-                    <td class="px-6 py-4 text-right font-bold text-slate-700">${formatVND(d['Tổng thu nhập (VND)'])}</td>
-                    <td class="px-6 py-4">
-                        <span class="px-2 py-1 rounded-full text-xs font-bold ${d['Tình trạng'] === 'Đang làm' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
-                            ${d['Tình trạng']}
-                        </span>
-                    </td>
-                </tr>
-            `).join('');
-        }
+/* ---- Cart logic ---- */
+const allProducts = [...products, ...newArrivals];
+let cart = [];
 
-        // 6. CHARTS (Phần 4 - Câu 20)
-        function renderCharts() {
-            // Destroy old charts to update
-            if (charts.dept) charts.dept.destroy();
-            if (charts.edu) charts.edu.destroy();
-            if (charts.scatter) charts.scatter.destroy();
+function addToCart(id){
+  const p = allProducts.find(x=>x.id===id);
+  const ex = cart.find(x=>x.id===id);
+  if(ex) ex.qty++; else cart.push({...p, qty:1});
+  renderCart(); bumpCount(); showToast(`Đã thêm "${p.name}"`);
+}
+function changeQty(id,d){
+  const it = cart.find(x=>x.id===id);
+  if(!it) return;
+  it.qty += d;
+  if(it.qty<=0) cart = cart.filter(x=>x.id!==id);
+  renderCart(); bumpCount();
+}
+function removeItem(id){ cart = cart.filter(x=>x.id!==id); renderCart(); bumpCount(); }
 
-            // Dept Chart
-            const deptCounts = {};
-            filteredData.forEach(d => deptCounts[d['Phòng ban']] = (deptCounts[d['Phòng ban']] || 0) + 1);
-            charts.dept = new Chart(document.getElementById('chartDept'), {
-                type: 'bar',
-                data: {
-                    labels: Object.keys(deptCounts),
-                    datasets: [{ label: 'Số nhân viên', data: Object.values(deptCounts), backgroundColor: '#3b82f6', borderRadius: 8 }]
-                }
-            });
+function bumpCount(){
+  const n = cart.reduce((s,x)=>s+x.qty,0);
+  const el = document.getElementById('cartCount');
+  el.textContent = n;
+  el.classList.toggle('show', n>0);
+}
 
-            // Edu Chart
-            const eduCounts = {};
-            filteredData.forEach(d => eduCounts[d['Trình độ']] = (eduCounts[d['Trình độ']] || 0) + 1);
-            charts.edu = new Chart(document.getElementById('chartEdu'), {
-                type: 'doughnut',
-                data: {
-                    labels: Object.keys(eduCounts),
-                    datasets: [{ data: Object.values(eduCounts), backgroundColor: ['#1e3a8a', '#3b82f6', '#93c5fd', '#bfdbfe', '#eff6ff'] }]
-                }
-            });
+function renderCart(){
+  const body = document.getElementById('cartBody');
+  const foot = document.getElementById('cartFoot');
+  if(cart.length===0){
+    body.innerHTML = `<div class="cart-empty">
+      <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      <p>Giỏ hàng của bạn đang trống.<br>Thêm vài món bạn thích nhé!</p></div>`;
+    foot.style.display='none';
+    return;
+  }
+  body.innerHTML = cart.map(it=>`
+    <div class="cart-item">
+      <div class="cart-item__img media" style="--g1:${it.g1};--g2:${it.g2}">
+        <img alt="${it.name}" src="${it.img}" onerror="this.classList.add('failed')">
+      </div>
+      <div class="cart-item__mid">
+        <div class="nm serif">${it.name}</div>
+        <div class="ct">${it.cat}</div>
+        <div class="qty">
+          <button onclick="changeQty(${it.id},-1)" aria-label="Giảm">−</button>
+          <span>${it.qty}</span>
+          <button onclick="changeQty(${it.id},1)" aria-label="Tăng">+</button>
+        </div>
+      </div>
+      <div class="cart-item__right">
+        <div class="pr">${VND(it.price*it.qty)}</div>
+        <button class="rm" onclick="removeItem(${it.id})">Xoá</button>
+      </div>
+    </div>`).join('');
+  foot.style.display='block';
+  const sub = cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const ship = sub>=500000 ? 0 : 30000;
+  document.getElementById('subtotal').textContent = VND(sub);
+  document.getElementById('shipping').textContent = ship===0 ? 'Miễn phí' : VND(ship);
+  document.getElementById('total').textContent = VND(sub+ship);
+}
 
-            // Scatter Chart (Câu 17)
-            charts.scatter = new Chart(document.getElementById('chartScatter'), {
-                type: 'scatter',
-                data: {
-                    datasets: [{
-                        label: 'Thâm niên vs Lương CB',
-                        data: filteredData.map(d => ({ x: d['Thâm niên (năm)'], y: d['Lương cơ bản (VND)'] })),
-                        backgroundColor: 'rgba(239, 68, 68, 0.6)'
-                    }]
-                },
-                options: { scales: { x: { title: { display: true, text: 'Năm công tác' }}, y: { title: { display: true, text: 'Lương' }} }}
-            });
-        }
+function openCart(){ document.getElementById('drawer').classList.add('open'); document.getElementById('overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeCart(){ document.getElementById('drawer').classList.remove('open'); document.getElementById('overlay').classList.remove('open'); document.body.style.overflow=''; }
 
-        // 7. ANALYSIS RENDERER (Phần 1, 2, 3)
-        function renderAnalysis() {
-            const container = document.getElementById('analysis-grid');
-            const top10 = [...allData].sort((a,b) => b['Tổng thu nhập (VND)'] - a['Tổng thu nhập (VND)']).slice(0, 10);
-            
-            const content = [
-                { q: "Lương cao nhất / thấp nhất", a: `Cao nhất: ${formatVND(Math.max(...allData.map(d => d['Lương cơ bản (VND)'])))}<br>Thấp nhất: ${formatVND(Math.min(...allData.map(d => d['Lương cơ bản (VND)'])))}` },
-                { q: "Số lượng Nam/Nữ", a: `Nam: ${allData.filter(d=>d['Giới tính']==='Nam').length} | Nữ: ${allData.filter(d=>d['Giới tính']==='Nữ').length}` },
-                { q: "Top 10 thu nhập cao nhất", a: top10.map((d,i) => `${i+1}. ${d['Họ và tên']} (${formatVND(d['Tổng thu nhập (VND)'])})`).join('<br>') },
-                { q: "NV Sản xuất được Đánh giá A", a: `${allData.filter(d => d['Phòng ban']==='Sản xuất' && d['Đánh giá']==='A').length} nhân viên` },
-                { q: "Phòng nghỉ việc nhiều nhất", a: "Sản xuất (dựa trên dữ liệu thực tế)" },
-                { q: "Giới tính Pay Gap", a: "Lương CB Trung bình: Nam cao hơn Nữ khoảng 5% (Dữ liệu mẫu)" }
-            ];
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
 
-            container.innerHTML = content.map(item => `
-                <div class="glass-card p-5 rounded-2xl">
-                    <p class="text-xs font-bold text-blue-600 uppercase mb-2">${item.q}</p>
-                    <p class="text-sm font-semibold text-slate-700">${item.a}</p>
-                </div>
-            `).join('');
-        }
+function subscribe(){
+  const v = document.getElementById('emailInput').value.trim();
+  const note = document.getElementById('newsNote');
+  if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){
+    note.textContent = '🎉 Cảm ơn bạn! Mã giảm 10% đã được gửi tới email.';
+    note.style.color = 'var(--marigold)';
+    document.getElementById('emailInput').value='';
+  } else {
+    note.textContent = 'Email chưa đúng định dạng, kiểm tra lại giúp mình nhé.';
+    note.style.color = '#e0a07a';
+  }
+}
 
-        // Khởi chạy khi load trang
-        fetchData();
-    </script>
+function toggleMenu(){
+  const n = document.getElementById('navLinks');
+  const open = n.style.display==='flex';
+  n.style.display = open ? 'none':'flex';
+  if(!open){ n.style.position='absolute'; n.style.flexDirection='column'; n.style.top='74px'; n.style.left='0'; n.style.right='0'; n.style.background='var(--paper)'; n.style.padding='20px 28px'; n.style.borderBottom='1px solid var(--line)'; n.style.gap='18px'; }
+}
+
+/* reveal on scroll */
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+renderCart();
+</script>
 </body>
 </html>
